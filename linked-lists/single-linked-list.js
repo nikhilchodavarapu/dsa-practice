@@ -1,4 +1,4 @@
-import { select } from "npm:@inquirer/prompts";
+import { select, Separator } from "npm:@inquirer/prompts";
 
 class Node {
   constructor(data, address) {
@@ -23,27 +23,67 @@ const _addNode = (head, data) => {
   return newNode;
 };
 
+const addNodeAtNthNodes = (head, newNode) => {
+  const n = +prompt("Enter position : ");
+  let current = head;
+  for (let i = 1; i < n; i++) {
+    current = current.next;
+  }
+  newNode.next = current.next;
+  current.next = newNode;
+};
+
+const addNodeAfterData = (head, newNode) => {
+  const data = +prompt("Enter data : ");
+  let current = head;
+  while (current.data !== data) {
+    current = current.next;
+  }
+  newNode.next = current.next;
+  current.next = newNode;
+};
+
 // add node at given pos.
 const addNodeAtPos = async (head, data) => {
   const answer = await select({
     message: "Where do you want to add Node ?",
-    choice: [
+    choices: [
       {
-        name: "After "
-      }
-    ]
+        name: "At Nth node",
+        value: addNodeAtNthNodes,
+      },
+      new Separator(),
+      {
+        name: "After given data",
+        value: addNodeAfterData,
+      },
+    ],
   });
   const newNode = new Node(data, null);
-  newNode.next = head;
-  return newNode;
+  answer(head, newNode);
 };
 
-const traverse = (head) => {
+const traverse = (head, count) => {
   let current = head;
-  while (current !== null) {
-    console.log(current.data);
+  if (count !== undefined) {
+    for (let i = 0; i < count; i++) {
+      console.log(current.data);
+      current = current.next;
+    }
+  } else {
+    while (current !== null) {
+      console.log(current.data);
+      current = current.next;
+    }
+  }
+};
+
+const makeItCircular = (head) => {
+  let current = head;
+  while (current.next !== null) {
     current = current.next;
   }
+  current.next = head;
 };
 
 const main = async () => {
@@ -53,7 +93,8 @@ const main = async () => {
   }
   await addNodeAtPos(head, 100);
   // traverse(head);
-  traverse(current);
+  makeItCircular(head);
+  traverse(head, 10);
 };
 
 main();
